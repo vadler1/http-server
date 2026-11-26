@@ -1,9 +1,15 @@
 package main
 
 import (
-	"fmt"
+	"net/http"
 )
 
 func main() {
-	fmt.Println("Hello, World!")
+	serveMux := http.NewServeMux()
+	s := &http.Server{
+		Addr:    ":8080",
+		Handler: serveMux,
+	}
+
+	s.ListenAndServe()
 }

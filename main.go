@@ -11,5 +11,7 @@ func main() {
 		Handler: serveMux,
 	}
 
+	serveMux.Handle("/", http.FileServer(http.Dir(".")))
+
 	s.ListenAndServe()
 }

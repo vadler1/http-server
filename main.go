@@ -27,9 +27,9 @@ func main() {
 		fileserverHits: atomic.Int32{},
 	}
 	serveMux.Handle("/app/", cfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir(filepathRoot)))))
-	serveMux.HandleFunc("/healthz", handlerReadiness)
-	serveMux.HandleFunc("/metrics", cfg.handlerMetrics)
-	serveMux.HandleFunc("/reset", cfg.handlerReset)
+	serveMux.HandleFunc("GET /healthz", handlerReadiness)
+	serveMux.HandleFunc("GET /metrics", cfg.handlerMetrics)
+	serveMux.HandleFunc("POST /reset", cfg.handlerReset)
 
 	s := &http.Server{
 		Addr:    ":" + port,

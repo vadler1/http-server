@@ -3,6 +3,8 @@ package main
 import (
 	"encoding/json"
 	"net/http"
+	"regexp"
+	"strings"
 )
 
 func (cfg *apiConfig) handlerValidateChirp(w http.ResponseWriter, r *http.Request) {
@@ -11,7 +13,7 @@ func (cfg *apiConfig) handlerValidateChirp(w http.ResponseWriter, r *http.Reques
 	}
 
 	type returnVals struct {
-		Valid bool `json:"valid"`
+		CleanedBody string `json:"cleaned_body"`
 	}
 
 	decoder := json.NewDecoder(r.Body)
@@ -29,6 +31,20 @@ func (cfg *apiConfig) handlerValidateChirp(w http.ResponseWriter, r *http.Reques
 	}
 
 	respondWithJSON(w, http.StatusOK, returnVals{
-		Valid: true,
+		CleanedBody: sanitizeChirp(params.Body),
 	})
+}
+
+func sanitizeChirp(body string) string {
+	words := strings.Split(body, " ")
+
+	sanitized := []string{}
+	for _, word := range words {
+		if regexp.MustCompile(`(?i)^(kerfuffle|sharbert|fornax)$`).MatchString(word) {
+			word = "****"
+		}
+		sanitized = append(sanitized, word)
+	}
+
+	return strings.Join(sanitized, " ")
 }

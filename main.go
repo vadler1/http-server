@@ -26,7 +26,11 @@ func main() {
 		fileserverHits: atomic.Int32{},
 	}
 	serveMux.Handle("/app/", cfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir(filepathRoot)))))
+
+	// API
+	serveMux.HandleFunc("POST /api/validate_chirp", cfg.handlerValidateChirp)
 	serveMux.HandleFunc("GET /api/healthz", handlerReadiness)
+	// admin
 	serveMux.HandleFunc("GET /admin/metrics", cfg.handlerMetrics)
 	serveMux.HandleFunc("POST /admin/reset", cfg.handlerReset)
 

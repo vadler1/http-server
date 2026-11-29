@@ -1,0 +1,15 @@
+# database
+start postgres:
+```sh
+sudo service postgresql start
+```
+
+connect
+```sh
+psql 'postgres://<USER>:<PASSWORD>@localhost:5432/<DATABASE>'
+```
+
+run goose migration
+```sh
+goose postgres -dir ./sql/schema <connection_string> up
+```

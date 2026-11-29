@@ -13,3 +13,8 @@ run goose migration
 ```sh
 goose postgres -dir ./sql/schema <connection_string> up
 ```
+
+generate query functions with sqlc
+```sh
+sqlc generate
+```

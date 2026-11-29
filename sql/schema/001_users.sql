@@ -1,8 +1,8 @@
 -- +goose Up
 CREATE TABLE users (
-    id UUID primary key,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id UUID primary key DEFAULT gen_random_uuid(),
+    created_at TIMESTAMP NOT NULL DEFAULT now(),
+    updated_at TIMESTAMP NOT NULL DEFAULT now(),
     email TEXT NOT NULL UNIQUE
 );
 

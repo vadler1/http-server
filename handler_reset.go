@@ -12,8 +12,15 @@ func (cfg *apiConfig) handlerReset(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Reset chirps in the database
+	err := cfg.dbQueries.DeleteChirps(r.Context())
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Failed to reset chirps", err)
+		return
+	}
+
 	// Reset users in the database
-	err := cfg.dbQueries.DeleteUsers(r.Context())
+	err = cfg.dbQueries.DeleteUsers(r.Context())
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to reset users", err)
 		return

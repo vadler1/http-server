@@ -54,6 +54,7 @@ func main() {
 	serveMux.HandleFunc("POST /api/validate_chirp", cfg.handlerValidateChirp)
 	serveMux.HandleFunc("GET /api/healthz", handlerReadiness)
 	serveMux.HandleFunc("POST /api/users", cfg.handlerCreateUser)
+	serveMux.HandleFunc("POST /api/chirps", cfg.handlerCreateChirp)
 	// admin
 	serveMux.HandleFunc("GET /admin/metrics", cfg.handlerMetrics)
 	serveMux.HandleFunc("POST /admin/reset", cfg.handlerReset)

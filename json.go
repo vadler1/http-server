@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"io"
 	"log"
 	"net/http"
 )
@@ -31,4 +32,15 @@ func respondWithJSON(w http.ResponseWriter, code int, payload interface{}) {
 	}
 	w.WriteHeader(code)
 	w.Write(dat)
+}
+
+func parseJson[T any](body io.ReadCloser) (T, error) {
+	decoder := json.NewDecoder(body)
+	var payload T
+	err := decoder.Decode(&payload)
+
+	if err != nil {
+		return payload, err
+	}
+	return payload, nil
 }

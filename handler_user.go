@@ -1,21 +1,20 @@
 package main
 
 import (
-	"encoding/json"
 	"net/http"
 
 	"github.com/vadler1/http-server/internal/database"
 )
 
-type User struct {
+type JsonUser struct {
 	ID        string `json:"id"`
 	CreatedAt string `json:"created_at"`
 	UpdatedAt string `json:"updated_at"`
 	Email     string `json:"email"`
 }
 
-func dbUserToJSON(user database.User) User {
-	return User{
+func dbUserToJSON(user database.User) JsonUser {
+	return JsonUser{
 		ID:        user.ID.String(),
 		CreatedAt: user.CreatedAt.String(),
 		UpdatedAt: user.UpdatedAt.String(),
@@ -28,9 +27,7 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 		Email string `json:"email"`
 	}
 
-	decoder := json.NewDecoder(r.Body)
-	params := parameters{}
-	err := decoder.Decode(&params)
+	params, err := parseJson[parameters](r.Body)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to decode parameters", err)
 		return

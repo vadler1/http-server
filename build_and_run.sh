@@ -1,1 +1,1 @@
-go build -o server && ./server
+go build && ./http-server

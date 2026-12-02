@@ -54,7 +54,6 @@ func main() {
 	serveMux.Handle("/app/", cfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir(filepathRoot)))))
 
 	// API
-	serveMux.HandleFunc("POST /api/validate_chirp", cfg.handlerValidateChirp)
 	serveMux.HandleFunc("GET /api/healthz", handlerReadiness)
 	serveMux.HandleFunc("POST /api/users", cfg.handlerCreateUser)
 	serveMux.HandleFunc("POST /api/chirps", cfg.handlerCreateChirp)

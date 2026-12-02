@@ -4,7 +4,8 @@ import (
 	"net/http"
 	"testing"
 	"time"
-	"uuid"
+
+	"github.com/google/uuid"
 )
 
 const (

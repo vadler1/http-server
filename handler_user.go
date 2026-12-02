@@ -3,7 +3,6 @@ package main
 import (
 	"net/http"
 	"time"
-	"uuid"
 
 	"github.com/vadler1/http-server/internal/auth"
 	"github.com/vadler1/http-server/internal/database"
@@ -119,7 +118,7 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := auth.MakeJWT(uuid.UUID(user.ID), cfg.authSecret, time.Duration(expiresInSeconds)*time.Second)
+	token, err := auth.MakeJWT(user.ID, cfg.authSecret, time.Duration(expiresInSeconds)*time.Second)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to create JWT", err)
 		return

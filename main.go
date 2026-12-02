@@ -16,6 +16,7 @@ type apiConfig struct {
 	fileserverHits atomic.Int32
 	dbQueries      *database.Queries
 	platform       string
+	authSecret     string
 }
 
 func (cfg *apiConfig) middlewareMetricsInc(next http.Handler) http.Handler {
@@ -33,6 +34,7 @@ func main() {
 
 	platform := os.Getenv("PLATFORM")
 	dbURL := os.Getenv("DB_URL")
+	authSecret := os.Getenv("AUTH_SECRET")
 
 	db, err := sql.Open("postgres", dbURL)
 	if err != nil {
@@ -47,6 +49,7 @@ func main() {
 		fileserverHits: atomic.Int32{},
 		dbQueries:      dbQueries,
 		platform:       platform,
+		authSecret:     authSecret,
 	}
 	serveMux.Handle("/app/", cfg.middlewareMetricsInc(http.StripPrefix("/app", http.FileServer(http.Dir(filepathRoot)))))
 

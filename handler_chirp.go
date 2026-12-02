@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
+	"github.com/vadler1/http-server/internal/auth"
 	"github.com/vadler1/http-server/internal/database"
 )
 
@@ -31,19 +32,31 @@ func (cfg *apiConfig) handlerCreateChirp(w http.ResponseWriter, r *http.Request)
 		UserID string `json:"user_id"`
 	}
 
+	bearerToken, err := auth.GetBearerToken(r.Header)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Failed to get bearer token", err)
+		return
+	}
+
+	userID, err := auth.ValidateJWT(bearerToken, cfg.authSecret)
+	if err != nil {
+		respondWithError(w, http.StatusUnauthorized, "Failed to parse token", err)
+		return
+	}
+
 	params, err := parseJson[parameters](r.Body)
 	if err != nil {
 		respondWithError(w, http.StatusBadRequest, "Invalid request payload", err)
 		return
 	}
 
-	userID, err := uuid.Parse(params.UserID)
-	if err != nil {
-		respondWithError(w, http.StatusBadRequest, "Failed to parse user ID", err)
-		return
-	}
+	// userID, err := uuid.Parse(params.UserID)
+	// if err != nil {
+	// 	respondWithError(w, http.StatusBadRequest, "Failed to parse user ID", err)
+	// 	return
+	// }
 
-	user, err := cfg.dbQueries.GetUserByID(r.Context(), userID)
+	user, err := cfg.dbQueries.GetUserByID(r.Context(), uuid.UUID(userID))
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to get user", err)
 		return

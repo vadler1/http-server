@@ -9,20 +9,22 @@ import (
 )
 
 type JsonUser struct {
-	ID        string  `json:"id"`
-	CreatedAt string  `json:"created_at"`
-	UpdatedAt string  `json:"updated_at"`
-	Email     string  `json:"email"`
-	Token     *string `json:"token,omitempty"`
+	ID           string  `json:"id"`
+	CreatedAt    string  `json:"created_at"`
+	UpdatedAt    string  `json:"updated_at"`
+	Email        string  `json:"email"`
+	Token        *string `json:"token,omitempty"`
+	RefreshToken *string `json:"refresh_token,omitempty"`
 }
 
-func dbUserToJSON(user database.User, token *string) JsonUser {
+func dbUserToJSON(user database.User, token *string, refreshToken *string) JsonUser {
 	return JsonUser{
-		ID:        user.ID.String(),
-		CreatedAt: user.CreatedAt.String(),
-		UpdatedAt: user.UpdatedAt.String(),
-		Email:     user.Email,
-		Token:     token,
+		ID:           user.ID.String(),
+		CreatedAt:    user.CreatedAt.String(),
+		UpdatedAt:    user.UpdatedAt.String(),
+		Email:        user.Email,
+		Token:        token,
+		RefreshToken: refreshToken,
 	}
 }
 
@@ -62,14 +64,13 @@ func (cfg *apiConfig) handlerCreateUser(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	respondWithJSON(w, http.StatusCreated, dbUserToJSON(user, nil))
+	respondWithJSON(w, http.StatusCreated, dbUserToJSON(user, nil, nil))
 }
 
 func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	type parameters struct {
-		Email            string `json:"email"`
-		Password         string `json:"password"`
-		ExpiresInSeconds *int   `json:"expires_in_seconds"`
+		Email    string `json:"email"`
+		Password string `json:"password"`
 	}
 
 	params, err := parseJson[parameters](r.Body)
@@ -85,21 +86,6 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 	if params.Email == "" {
 		respondWithError(w, http.StatusBadRequest, "Email is required", nil)
 		return
-	}
-
-	var expiresInSeconds int
-	if params.ExpiresInSeconds != nil {
-		expiresInSeconds = *params.ExpiresInSeconds
-	} else {
-		expiresInSeconds = 3600 // default to 1 hour
-	}
-
-	if expiresInSeconds <= 0 {
-		respondWithError(w, http.StatusBadRequest, "ExpiresInSeconds must be positive", nil)
-		return
-	} else if expiresInSeconds > 3600 {
-		// hardcap to 1 hour
-		expiresInSeconds = 3600
 	}
 
 	user, err := cfg.dbQueries.GetUserByEmail(r.Context(), params.Email)
@@ -118,11 +104,23 @@ func (cfg *apiConfig) handlerLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	token, err := auth.MakeJWT(user.ID, cfg.authSecret, time.Duration(expiresInSeconds)*time.Second)
+	expiresIn := time.Duration(1) * time.Hour
+	token, err := auth.MakeJWT(user.ID, cfg.authSecret, expiresIn)
 	if err != nil {
 		respondWithError(w, http.StatusInternalServerError, "Failed to create JWT", err)
 		return
 	}
 
-	respondWithJSON(w, http.StatusOK, dbUserToJSON(user, &token))
+	refreshToken := auth.MakeRefreshToken()
+	_, err = cfg.dbQueries.CreateRefreshToken(r.Context(), database.CreateRefreshTokenParams{
+		UserID:    user.ID,
+		Token:     refreshToken,
+		ExpiresAt: time.Now().Add(time.Duration(1) * 24 * time.Hour),
+	})
+	if err != nil {
+		respondWithError(w, http.StatusInternalServerError, "Failed to create refresh token", err)
+		return
+	}
+
+	respondWithJSON(w, http.StatusOK, dbUserToJSON(user, &token, &refreshToken))
 }

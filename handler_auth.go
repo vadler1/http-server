@@ -133,15 +133,9 @@ func (cfg *apiConfig) handlerRefreshAccessToken(w http.ResponseWriter, r *http.R
 	}
 
 	// get the refresh token from the database
-	refreshToken, err := cfg.dbQueries.GetRefreshToken(r.Context(), bearerToken)
+	refreshToken, err := cfg.dbQueries.GetValidRefreshToken(r.Context(), bearerToken)
 	if err != nil {
 		respondWithError(w, http.StatusUnauthorized, "Unauthorized", err)
-		return
-	}
-
-	// ensure refresh token is not expired or revoked
-	if refreshToken.ExpiresAt.Before(time.Now()) || refreshToken.RevokedAt.Valid == true {
-		respondWithError(w, http.StatusUnauthorized, "Refresh token expired", nil)
 		return
 	}
 

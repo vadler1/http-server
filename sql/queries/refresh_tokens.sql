@@ -10,10 +10,8 @@ SET
     updated_at = now()
 WHERE token = $1;
 
--- name: GetRefreshToken :one
+-- name: GetValidRefreshToken :one
 SELECT * FROM refresh_tokens
-WHERE token = $1;
-
--- name: GetRefreshTokensByUser :many
-SELECT * FROM refresh_tokens
-WHERE user_id = $1;
+WHERE token = $1
+  AND revoked_at IS NULL
+  AND expires_at > now();
